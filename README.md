@@ -1,0 +1,19 @@
+# Propuesta de web para Cómic (Medina del Campo)
+
+Rediseño de demostración de burguercomic.com, con la carta y los datos de esa web.
+
+- `demo-comic.html`: todo en un archivo, para enviarlo o enseñarlo sin internet.
+- `index.html`: la misma web en archivos separados, para editarla.
+
+Tres partes, en la barra de arriba: **Web** (la que ve el cliente), **Panel de pedidos** (la que ve el local) y **Oferta**.
+
+## Cambiar cosas
+
+- Precios y platos: `js/carta.js`.
+- Tus datos y precios en la oferta: `VENDEDOR`, al principio de `js/carta.js`. Lo que quede vacío no se muestra.
+- Después de editar: `python3 build.py` para regenerar `demo-comic.html`.
+
+## Es una demostración
+
+Los pedidos se guardan solo en el navegador del dispositivo. Para recibir pedidos reales hace falta un servidor.
+Por confirmar con el local: hora de cierre de la cocina por la noche (la web solo dice «a partir de las 19:00»), precios, postres y alérgenos.

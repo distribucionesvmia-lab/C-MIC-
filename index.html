@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cómic, hamburguesería y baguetería en Medina del Campo (propuesta)</title>
+<meta name="description" content="Propuesta de rediseño para la web de Cómic, hamburguesería y baguetería en Medina del Campo.">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<nav class="demo" aria-label="Partes de la propuesta">
+  <span>Propuesta de diseño, no es la web oficial</span>
+  <div><a href="#/">Web</a><a href="#/panel">Panel de pedidos</a><a href="#/oferta">Oferta</a></div>
+</nav>
+
+<div id="v-web" class="vista">
+  <header class="cab">
+    <a class="logo" href="#/" data-ir="inicio" aria-label="Cómic, ir al inicio">COMIC</a>
+    <nav aria-label="Secciones"><a href="#carta" data-ir="carta">Carta</a><a href="#cocina" data-ir="cocina">Cómo cocinamos</a><a href="#local" data-ir="local">Dónde estamos</a></nav>
+    <a class="tel" href="tel:+34983802120">983 80 21 20</a>
+    <button class="btn-pedido" data-abrir="pedido"><span>Tu pedido</span> <b id="n-pedido">0</b></button>
+  </header>
+
+  <main>
+    <section class="portada" id="inicio">
+      <div class="p-texto">
+        <h1>Hecho a mano y al momento</h1>
+        <p>Hamburguesas caseras, baguettes crujientes y platos combinados en Medina del Campo. Pide por la web y pasa a recogerlo.</p>
+        <p class="acciones"><a class="btn amarillo" href="#carta" data-ir="carta">Ver la carta</a><a class="btn blanco" href="tel:+34983802120">Llamar al 983 80 21 20</a></p>
+        <p class="estado" id="estado"></p>
+      </div>
+      <div class="p-burger">
+        <svg class="estallido" viewBox="0 0 400 400" aria-hidden="true"></svg>
+        <div class="abierta" id="abierta"></div>
+        <div class="p-pie"><p><strong>Especial COMIC</strong> <span>Quita lo que no te guste</span></p><button class="btn tinta" id="anadir-especial">Añadir, 5,60 €</button></div>
+      </div>
+    </section>
+
+    <section class="carta" id="carta">
+      <h2>La carta</h2>
+      <div class="buscador">
+        <div class="campo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+          <input id="q" type="search" autocomplete="off" placeholder="Busca: pollo, sin cebolla, menos de 5 €" aria-label="Buscar en la carta">
+        </div>
+        <div class="cats" id="cats" role="group" aria-label="Categorías"></div>
+      </div>
+      <div class="filtros">
+          <span id="sin-t">Sin</span><div id="sin" role="group" aria-labelledby="sin-t"></div>
+          <label>Ordenar <select id="orden"><option value="">Como en la carta</option><option value="sube">Más barato primero</option><option value="baja">Más caro primero</option></select></label>
+      </div>
+      <p id="resumen" role="status"></p>
+      <div id="lista"></div>
+      <p class="aviso">Los filtros sirven para elegir a tu gusto, no para alergias. Si tienes una alergia o eres celíaco, díselo al local antes de pedir.</p>
+    </section>
+
+    <section class="cocina" id="cocina">
+      <h2>El sabor más fresco</h2>
+      <div>
+        <article><h3>Cocinado en el momento</h3><p>Cocinamos todos nuestros platos cuando haces tu pedido. No servimos comida recalentada ni precocinada.</p></article>
+        <article><h3>Hamburguesas caseras</h3><p>Hechas a mano con carne de máxima calidad y frescura. Cuando las pruebes verás que no hay dos iguales, y que están tiernas y jugosas.</p></article>
+        <article><h3>Materia prima escogida</h3><p>Nuestro compromiso con la calidad hace que seleccionemos con cuidado toda la materia prima con la que elaboramos los platos.</p></article>
+      </div>
+    </section>
+
+    <section class="local" id="local">
+      <div class="fotos"><img src="img/local1.jpg" alt="Barra del local con taburetes" loading="lazy" width="390" height="298"><img src="img/local4.jpg" alt="Comedor con mesas blancas y pared de botellas de colores" loading="lazy" width="390" height="298"><img src="img/local2.jpg" alt="Comedor junto a la escalera de la segunda planta" loading="lazy" width="390" height="298"><img src="img/local5.jpg" alt="Mesas junto a la barra" loading="lazy" width="390" height="298"></div>
+      <div class="datos">
+        <h2>Ven a comer a Cómic</h2>
+        <p class="dir">Calle Lobato, 1<br>47400 Medina del Campo (Valladolid)</p>
+        <table id="horario"><caption>Horario de cocina</caption><tbody></tbody></table>
+        <p class="acciones"><a class="btn tinta" id="mapa" target="_blank" rel="noopener">Cómo llegar</a><a class="btn blanco" href="mailto:info@burguercomic.com">info@burguercomic.com</a></p>
+        <ul><li>Dos plantas, 143 personas</li><li>Acceso para personas con movilidad reducida</li><li>Pan de baguette sin gluten</li><li>Pago con tarjeta y tickets restaurante</li></ul>
+      </div>
+    </section>
+  </main>
+  <footer><span class="logo">COMIC</span><p>Hamburguesería y baguetería. Calle Lobato, 1, Medina del Campo.</p><a href="https://www.burguercomic.com/aviso.html" target="_blank" rel="noopener">Aviso legal</a></footer>
+  <button class="flotante" data-abrir="pedido" hidden></button>
+</div>
+
+<div id="v-panel" class="vista" hidden></div>
+<div id="v-oferta" class="vista" hidden></div>
+
+<dialog id="d-plato" aria-label="Personalizar plato"></dialog>
+<dialog id="d-pedido" aria-label="Tu pedido"></dialog>
+<div id="toast" role="status"></div>
+<script src="js/carta.js"></script>
+<script src="js/dibujos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
