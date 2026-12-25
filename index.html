@@ -11,7 +11,7 @@
 <body>
 <nav class="demo" aria-label="Partes de la propuesta">
   <span>Propuesta de diseño, no es la web oficial</span>
-  <div><a href="#/">Web</a><a href="#/panel">Panel de pedidos</a><a href="#/oferta">Oferta</a></div>
+  <div><a href="#/">Web</a><a href="#/panel" data-con-pedidos>Panel de pedidos</a><a href="#/oferta">Oferta</a></div>
 </nav>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -24,21 +24,22 @@
     <a class="logo" href="#/" data-ir="inicio" aria-label="Cómic, ir al inicio">COMIC</a>
     <nav aria-label="Secciones"><a href="#carta" data-ir="carta">Carta</a><a href="#cocina" data-ir="cocina">Cómo cocinamos</a><a href="#local" data-ir="local">Dónde estamos</a></nav>
     <a class="tel" href="tel:+34983802120">983 80 21 20</a>
-    <button class="btn-pedido" data-abrir="pedido"><span>Tu pedido</span> <b id="n-pedido">0</b></button>
+    <a class="btn-pedido llamar" href="tel:+34983802120" data-sin-pedidos>Llamar</a>
+    <button class="btn-pedido" data-abrir="pedido" data-con-pedidos><span>Tu pedido</span> <b id="n-pedido">0</b></button>
   </header>
 
   <main>
     <section class="portada" id="inicio">
       <div class="p-texto">
         <h1>Hecho a mano y al momento</h1>
-        <p>Hamburguesas caseras, baguettes crujientes y platos combinados en Medina del Campo. Pide por la web y pasa a recogerlo.</p>
+        <p>Hamburguesas caseras, baguettes crujientes y platos combinados en Medina del Campo. <span data-con-pedidos>Pide por la web y pasa a recogerlo.</span><span data-sin-pedidos>Ven a comer o llama y pasa a recogerlo.</span></p>
         <p class="acciones"><a class="btn amarillo" href="#carta" data-ir="carta">Ver la carta</a><a class="btn blanco" href="tel:+34983802120">Llamar al 983 80 21 20</a></p>
         <p class="estado" id="estado"></p>
       </div>
       <div class="p-burger">
         <svg class="estallido" viewBox="0 0 400 400" aria-hidden="true"></svg>
         <div class="abierta" id="abierta"></div>
-        <div class="p-pie"><p><strong>Especial COMIC</strong> <span>Quita lo que no te guste</span></p><button class="btn tinta" id="anadir-especial">Añadir, 5,60 €</button></div>
+        <div class="p-pie"><p><strong>Especial COMIC</strong> <span data-con-pedidos>Quita lo que no te guste</span><span data-sin-pedidos>Todo esto lleva</span></p><strong class="p-precio" data-sin-pedidos>5,60 €</strong><button class="btn tinta" id="anadir-especial" data-con-pedidos>Añadir, 5,60 €</button></div>
       </div>
     </section>
 
@@ -82,13 +83,13 @@
     </section>
   </main>
   <footer><span class="logo">COMIC</span><p>Hamburguesería y baguetería. Calle Lobato, 1, Medina del Campo.</p><a href="https://www.burguercomic.com/aviso.html" target="_blank" rel="noopener">Aviso legal</a></footer>
-  <button class="flotante" data-abrir="pedido" hidden></button>
+  <button class="flotante" data-abrir="pedido" data-con-pedidos hidden></button>
 </div>
 
 <div id="v-panel" class="vista" hidden></div>
 <div id="v-oferta" class="vista" hidden></div>
 
-<dialog id="d-plato" aria-label="Personalizar plato"></dialog>
+<dialog id="d-plato" aria-label="Ficha del plato"></dialog>
 <dialog id="d-pedido" aria-label="Tu pedido"></dialog>
 <div id="toast" role="status"></div>
 <script src="js/carta.js"></script>

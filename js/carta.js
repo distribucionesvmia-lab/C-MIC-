@@ -1,6 +1,10 @@
 /* Carta de Cómic. Textos y precios copiados de burguercomic.com.
    Para cambiar un precio basta con editar su número aquí. */
 
+/* Pedidos por la web: false = web informativa (sin cesta, sin panel y sin mencionarlos en la oferta).
+   Con true vuelve todo el sistema de demostración. */
+const PEDIDOS = false;
+
 const LOCAL = {
   telefono: '983 80 21 20',
   email: 'info@burguercomic.com',

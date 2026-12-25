@@ -6,7 +6,8 @@ const CLAVE = 'comic-demo-';
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(CLAVE + k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { try { localStorage.setItem(CLAVE + k, JSON.stringify(v)); } catch { memoria[k] = v; } };
 const memoria = {};
-let pedido = leer('cesta', []), agotados = leer('agotados', []);
+$$(PEDIDOS ? '[data-sin-pedidos]' : '[data-con-pedidos]').forEach(e => e.remove());
+let pedido = leer('cesta', []), agotados = PEDIDOS ? leer('agotados', []) : [];
 let filtro = { cat: '', sin: [], orden: '' };
 const nombreCorto = p => (p.num ? p.num + '. ' : '') + p.nombre;
 const nombreCat = id => CATS.find(c => c[0] === id)[1];
@@ -77,14 +78,14 @@ function portada() {
   let pts = ''; const N = 15; for (let i = 0; i < N * 2; i++) { const r = i % 2 ? 138 : [196, 178, 190][i / 2 % 3], a = Math.PI * i / N - .1; pts += `${200 + r * Math.cos(a)},${200 + r * Math.sin(a)} `; }
   $('.estallido').innerHTML = `<polygon points="${pts}" fill="#FFDB1E" stroke="${TINTA}" stroke-width="4" stroke-linejoin="round"/>`;
   const r = pila(especial.ing, 'burger', { paso: 23 });
-  $('#abierta').innerHTML = `<div class="b-dib">${r.svg}</div><div class="b-tags">${r.pos.map(([k, y], i) => `<button data-k="${k}" style="--i:${i};top:${(y / r.alto * 100).toFixed(2)}%" ${ING[k][1] ? 'aria-pressed="true"' : 'disabled'}>${ING[k][0]}</button>`).join('')}</div>`;
+  $('#abierta').innerHTML = `<div class="b-dib">${r.svg}</div><div class="b-tags">${r.pos.map(([k, y], i) => `<button data-k="${k}" style="--i:${i};top:${(y / r.alto * 100).toFixed(2)}%" ${!PEDIDOS ? 'disabled class="fija"' : ING[k][1] ? 'aria-pressed="true"' : 'disabled'}>${ING[k][0]}</button>`).join('')}</div>`;
 }
 $('#abierta').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, q = !fueraEsp.includes(k);
   fueraEsp = q ? [...fueraEsp, k] : fueraEsp.filter(x => x !== k);
   b.setAttribute('aria-pressed', !q); $(`#abierta .capa[data-k="${k}"]`).classList.toggle('fuera', q);
 });
-$('#anadir-especial').onclick = () => { if (agotados.includes(especial.id)) return toast('El especial COMIC está agotado hoy'); anadir({ id: especial.id, n: 1, sin: [...fueraEsp], pan: 0, op: 0 }, $('#abierta svg')); };
+if (PEDIDOS) $('#anadir-especial').onclick = () => { if (agotados.includes(especial.id)) return toast('El especial COMIC está agotado hoy'); anadir({ id: especial.id, n: 1, sin: [...fueraEsp], pan: 0, op: 0 }, $('#abierta svg')); };
 
 /* ---------- Carta ---------- */
 const NOQUIERO = [['cebolla', 'cebolla'], ['tomate', 'tomate'], ['pepinillo', 'pepinillo'], ['beicon', 'beicon'], ['queso', 'queso'], ['mahonesa', 'mahonesa']];
@@ -127,7 +128,7 @@ const ANCHAS = ['hamburguesas8', 'hamburguesas10', 'perritos1', 'perritos2', 'ra
 const vineta = (p, pagina) => {
   const ago = agotados.includes(p.id), c = CATS.find(c => c[0] === p.cat)[2];
   const pizza = pagina && p.nombre === 'Bocata pizza', forma = pizza ? ' entera' : pagina && ANCHAS.includes(p.id) ? ' ancha' : '';
-  return `<article class="vineta${ago ? ' agotado' : ''}${forma}" data-id="${p.id}" style="--c:${c}"><div class="dib">${p.num ? `<span class="num">${p.num}</span>` : ''}${pizza ? p.elige[1].map(o => dibujo(p, [o[1]])).join('') : dibujo(p)}</div><div class="txt"><h4>${p.nombre}</h4>${p.desc ? `<p>${p.desc}</p>` : ''}${quitar(p, sinAhora).length ? `<p class="te-lo">Te lo hacemos sin ${lista(quitar(p, sinAhora))}</p>` : ''}</div><div class="pie">${p.precio === null ? '<span class="consulta">Consultar precio</span>' : `<strong>${eur(p.precio)}</strong>${ago ? '<span class="consulta">Agotado hoy</span>' : `<button class="mas" data-plato="${p.id}" aria-label="Añadir ${esc(nombreTicket(p))}">Añadir</button>`}`}</div></article>`;
+  return `<article class="vineta${ago ? ' agotado' : ''}${forma}" data-id="${p.id}" style="--c:${c}"><div class="dib">${p.num ? `<span class="num">${p.num}</span>` : ''}${pizza ? p.elige[1].map(o => dibujo(p, [o[1]])).join('') : dibujo(p)}</div><div class="txt"><h4>${p.nombre}</h4>${p.desc ? `<p>${p.desc}</p>` : ''}${quitar(p, sinAhora).length ? `<p class="te-lo">${PEDIDOS ? 'Te lo hacemos' : 'Pídelo'} sin ${lista(quitar(p, sinAhora))}</p>` : ''}</div><div class="pie">${p.precio === null ? '<span class="consulta">Consultar precio</span>' : `<strong>${eur(p.precio)}</strong>${ago ? '<span class="consulta">Agotado hoy</span>' : !PEDIDOS ? (panes(p) || p.elige || p.ing.length > 1 ? `<button class="mas" data-plato="${p.id}" aria-label="Ver ${esc(nombreTicket(p))}">Ver</button>` : '') : `<button class="mas" data-plato="${p.id}" aria-label="Añadir ${esc(nombreTicket(p))}">Añadir</button>`}`}</div></article>`;
 };
 const pintarCarta = () => recolocar('#lista .vineta', repintarCarta);
 function repintarCarta() {
@@ -153,7 +154,7 @@ $('#carta').addEventListener('click', e => {
   if (b.dataset.cat !== undefined) { filtro.cat = b.dataset.cat; pintarCarta(); $(`#cats [data-cat="${filtro.cat}"]`).focus({ preventScroll: true }); const y = $('#lista').getBoundingClientRect().top + scrollY - $('.buscador').offsetHeight - $('.filtros').offsetHeight - 40; if (scrollY > y) scrollTo({ top: y, behavior: 'auto' }); verCat(); }
   else if (b.dataset.sin) { const k = b.dataset.sin, on = !filtro.sin.includes(k); filtro.sin = on ? [...filtro.sin, k] : filtro.sin.filter(x => x !== k); b.setAttribute('aria-pressed', on); pintarCarta(); }
   else if (b.id === 'limpiar') { filtro.sin = []; filtro.cat = ''; $('#q').value = ''; $$('#sin button').forEach(x => x.setAttribute('aria-pressed', false)); pintarCarta(); $('#q').focus(); }
-  else if (b.dataset.plato) { const p = porId[b.dataset.plato]; panes(p) || p.elige || quitables(p).length ? abrirPlato(p) : anadir({ id: p.id, n: 1, sin: [], pan: 0, op: 0 }, dibujoDe(p.id)); }
+  else if (b.dataset.plato) { const p = porId[b.dataset.plato]; !PEDIDOS || panes(p) || p.elige || quitables(p).length ? abrirPlato(p) : anadir({ id: p.id, n: 1, sin: [], pan: 0, op: 0 }, dibujoDe(p.id)); }
 });
 function verCat() { const a = $('#cats [aria-pressed="true"]'), c = $('#cats'); if (a) c.scrollLeft = a.offsetLeft - c.offsetWidth / 2 + a.offsetWidth / 2; }
 
@@ -177,14 +178,14 @@ function cerrarPlato() {
   transicion('plato', () => { d.close(); $('.d-dib svg', d).style.viewTransitionName = ''; if (vuelve) { a.style.viewTransitionName = 'plato'; vtActual?.finished.catch(() => {}).finally(() => { a.style.viewTransitionName = ''; }); } });
 }
 function montarPlato(p) {
-  const pn = panes(p); linea = { id: p.id, n: 1, sin: quitar(p, sinAhora), pan: glutenAhora && pn ? Math.max(0, pn.findIndex(o => o[0] === 'Pan sin gluten')) : 0, op: 0, nota: '' };
-  const q = quitables(p), d = $('#d-plato');
+  const pn = panes(p); linea = { id: p.id, n: 1, sin: PEDIDOS ? quitar(p, sinAhora) : [], pan: glutenAhora && pn ? Math.max(0, pn.findIndex(o => o[0] === 'Pan sin gluten')) : 0, op: 0, nota: '' };
+  const q = PEDIDOS ? quitables(p) : [], d = $('#d-plato');
   d.innerHTML = `<form method="dialog"><button class="cerrar" value="x" aria-label="Cerrar">✕</button><div class="d-dib" style="--c:${CATS.find(c => c[0] === p.cat)[2]}"></div><div class="d-cuerpo"><h2 tabindex="-1" autofocus>${nombreCorto(p)}</h2>${p.desc ? `<p>${p.desc}</p>` : ''}
   ${p.elige ? `<fieldset><legend>${p.elige[0]}</legend>${p.elige[1].map((o, i) => `<label class="op"><input type="radio" name="op" value="${i}" ${i ? '' : 'checked'}><span>${o[0]}${o[2] ? ' +' + eur(o[2]) : ''}</span></label>`).join('')}</fieldset>` : ''}
   ${pn ? `<fieldset><legend>Pan</legend>${pn.map((o, i) => `<label class="op"><input type="radio" name="pan" value="${i}" ${i === linea.pan ? 'checked' : ''}><span>${o[0]}${o[1] ? ' +' + eur(o[1]) : ''}</span></label>`).join('')}</fieldset>` : ''}
   ${q.length ? `<fieldset><legend>Lleva (toca para quitar)</legend>${q.map(k => `<label class="op con"><input type="checkbox" name="con" value="${k}" ${linea.sin.includes(k) ? '' : 'checked'}><span>${ING[k][0]}</span></label>`).join('')}</fieldset>` : ''}
-  <label class="nota-l">Nota para la cocina <input name="nota" maxlength="120" placeholder="Por ejemplo: muy hecha"></label></div>
-  <div class="d-pie"><div class="cant"><button type="button" data-n="-1" aria-label="Uno menos">−</button><output>1</output><button type="button" data-n="1" aria-label="Uno más">+</button></div><button type="button" class="btn amarillo" id="d-ok"></button></div></form>`;
+  ${PEDIDOS ? '<label class="nota-l">Nota para la cocina <input name="nota" maxlength="120" placeholder="Por ejemplo: muy hecha"></label>' : ''}</div>
+  ${PEDIDOS ? '' : '<div class="d-pie"><output class="d-precio"></output><a class="btn amarillo" href="tel:+34983802120">Llamar para pedir</a></div>'}<div class="d-pie"${PEDIDOS ? '' : ' hidden'}><div class="cant"><button type="button" data-n="-1" aria-label="Uno menos">−</button><output>1</output><button type="button" data-n="1" aria-label="Uno más">+</button></div><button type="button" class="btn amarillo" id="d-ok"></button></div></form>`;
   refrescar(); d.showModal();
 }
 // quita o añade capas: la que sobra sale, las demás se asientan
@@ -209,9 +210,10 @@ function refrescar() {
   const p = porId[linea.id], pn = panes(p);
   const ing = p.ing.map(k => k === '*' ? p.elige[1][linea.op][1] : k).filter(k => k && !linea.sin.includes(k));
   const html = dibujo(p, ing, pn?.[linea.pan][2]); if (html !== refrescar.ultimo || !$('#d-plato .d-dib svg')) { refrescar.ultimo = html; redibujar(html); }
+  if (!PEDIDOS) { $('.d-precio').textContent = eur(precioDe(linea)); return; }
   $('#d-plato output').textContent = linea.n; $('#d-ok').textContent = `Añadir, ${eur(precioDe(linea) * linea.n)}`;
 }
-$('#d-plato').addEventListener('input', e => { const f = $('#d-plato form'); linea.op = +(f.elements.op?.value || 0); linea.pan = +(f.elements.pan?.value || 0); linea.sin = $$('[name=con]:not(:checked)', f).map(x => x.value); linea.nota = f.elements.nota.value.trim(); if (e.target.name !== 'nota') refrescar(); });
+$('#d-plato').addEventListener('input', e => { const f = $('#d-plato form'); linea.op = +(f.elements.op?.value || 0); linea.pan = +(f.elements.pan?.value || 0); linea.sin = $$('[name=con]:not(:checked)', f).map(x => x.value); linea.nota = f.elements.nota?.value.trim() || ''; if (e.target.name !== 'nota') refrescar(); });
 $('#d-plato').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault(); });
 $('#d-plato').addEventListener('click', e => { const b = e.target.closest('button'); if (e.target === e.currentTarget) return cerrarPlato(); if (!b) return; if (b.classList.contains('cerrar')) { e.preventDefault(); return cerrarPlato(); } if (b.dataset.n) { linea.n = Math.min(20, Math.max(1, linea.n + +b.dataset.n)); refrescar(); } if (b.id === 'd-ok') { const s = $('#d-plato .d-dib svg'), r = s.getBoundingClientRect(), c = s.cloneNode(true); clearTimeout(turno); $('#d-plato').close(); c.getBoundingClientRect = () => r; anadir(linea, c); } });
 $('#d-plato').addEventListener('cancel', e => { e.preventDefault(); cerrarPlato(); });
@@ -221,7 +223,7 @@ let aviso; function toast(t) { const e = $('#toast'); e.textContent = t; e.class
 const firma = l => JSON.stringify([l.id, l.pan, l.op, [...l.sin].sort(), l.nota || '']);
 const totalDe = ls => ls.reduce((s, l) => s + precioDe(l) * l.n, 0), unidades = ls => ls.reduce((s, l) => s + l.n, 0);
 function anadir(l, svg) { const y = pedido.find(x => firma(x) === firma(l)); y ? y.n += l.n : pedido.push({ ...l }); cesta(); volar(svg); toast(`${porId[l.id].nombre}: añadido a tu pedido`); }
-function cesta() { guardar('cesta', pedido); const n = unidades(pedido); $('#n-pedido').textContent = n; const f = $('.flotante'); f.hidden = !n; f.textContent = `Ver pedido (${n}), ${eur(totalDe(pedido))}`; }
+function cesta() { if (!PEDIDOS) return; guardar('cesta', pedido); const n = unidades(pedido); $('#n-pedido').textContent = n; const f = $('.flotante'); f.hidden = !n; f.textContent = `Ver pedido (${n}), ${eur(totalDe(pedido))}`; }
 let datos = { nombre: '', tel: '', hora: '' };
 function abrirPedido() { pintarPedido(); const d = $('#d-pedido'); if (!d.open) d.showModal(); }
 function pintarPedido() {
@@ -292,22 +294,22 @@ addEventListener('storage', e => { // la web y el panel abiertos en dos ventanas
 function pintarOferta() {
   const V = VENDEDOR, precio = x => x ? `<p class="precio">${esc(x)}</p>` : '';
   $('#v-oferta').innerHTML = `
-  <section class="of-cab"><div><h1>Una web nueva para Cómic, con pedidos incluidos si queréis</h1><p>La misma carta y el mismo local, con una web que se lee bien en el móvil y en la que se puede pedir.</p><p class="acciones"><a class="btn amarillo" href="#/">Probar la web</a><a class="btn blanco" href="#pedidos" data-ir="pedidos">Ver el sistema de pedidos</a></p></div>
+  <section class="of-cab"><div><h1>Una web nueva para Cómic${PEDIDOS ? ', con pedidos incluidos si queréis' : ''}</h1><p>${PEDIDOS ? 'La misma carta y el mismo local, con una web que se lee bien en el móvil y en la que se puede pedir.' : 'La misma carta y el mismo local, en una web que se lee bien en el móvil y donde cada plato se encuentra en segundos.'}</p><p class="acciones"><a class="btn amarillo" href="#/">Probar la web</a>${PEDIDOS ? '<a class="btn blanco" href="#pedidos" data-ir="pedidos">Ver el sistema de pedidos</a>' : ''}</p></div>
   <div class="ad"><figure><img src="img/antes.jpg" alt="Hamburguesas en la web actual vista en un móvil: la página entera encogida y con letra muy pequeña" width="780" height="1560"><figcaption>Ahora</figcaption></figure><figure><img src="img/despues.jpg" alt="Hamburguesas en la web propuesta vista en un móvil: platos grandes con dibujo, precio y botón para añadir" width="780" height="1560"><figcaption>Propuesta</figcaption></figure></div></section>
   <section class="of-cambios"><h2>Qué cambia para vuestros clientes</h2><table><thead><tr><th scope="col">Al entrar en la web</th><th scope="col">Ahora</th><th scope="col">Propuesta</th></tr></thead><tbody>
-  ${[['Leerla en el móvil', 'Hay que ampliar con los dedos', 'Se adapta a la pantalla'], ['Ver la carta', 'Nueve páginas separadas', 'Todo en una, con categorías a mano'], ['Encontrar un plato', 'No hay buscador', 'Busca por ingrediente, por precio o «sin cebolla»'], ['Saber si la cocina está abierta', 'Relojes dentro de una imagen', 'Lo dice al entrar, según el día y la hora'], ['Pedir para recoger', 'Solo por teléfono', 'Por teléfono o desde la web']].map(f => `<tr><th scope="row">${f[0]}</th><td data-t="Ahora">${f[1]}</td><td data-t="Propuesta">${f[2]}</td></tr>`).join('')}</tbody></table></section>
-  <section class="of-ped" id="pedidos"><h2>Os creamos un sistema para recibir los pedidos por la web</h2><p>Los pedidos llegan directamente a una pantalla del local, ya escritos. Nadie tiene que coger el teléfono en plena cena ni apuntar a mano quién lo quiere sin cebolla.</p>
+  ${[['Leerla en el móvil', 'Hay que ampliar con los dedos', 'Se adapta a la pantalla'], ['Ver la carta', 'Nueve páginas separadas', 'Todo en una, con categorías a mano'], ['Encontrar un plato', 'No hay buscador', 'Busca por ingrediente, por precio o «sin cebolla»'], ['Saber si la cocina está abierta', 'Relojes dentro de una imagen', 'Lo dice al entrar, según el día y la hora'], PEDIDOS ? ['Pedir para recoger', 'Solo por teléfono', 'Por teléfono o desde la web'] : ['Llamar para pedir', 'En la portada, el número es una imagen', 'Se llama con un toque']].map(f => `<tr><th scope="row">${f[0]}</th><td data-t="Ahora">${f[1]}</td><td data-t="Propuesta">${f[2]}</td></tr>`).join('')}</tbody></table></section>
+  ${PEDIDOS ? `<section class="of-ped" id="pedidos"><h2>Os creamos un sistema para recibir los pedidos por la web</h2><p>Los pedidos llegan directamente a una pantalla del local, ya escritos. Nadie tiene que coger el teléfono en plena cena ni apuntar a mano quién lo quiere sin cebolla.</p>
   <ol><li><h3>El cliente pide</h3><p>Elige platos, quita ingredientes, cambia el pan y escoge la hora de recogida.</p></li><li><h3>Os llega al momento</h3><p>Suena un aviso y el pedido aparece en la tablet, el móvil o el ordenador del local.</p></li><li><h3>Lo preparáis</h3><p>Con un toque pasa a la cocina y con otro queda listo. Lo que va sin algo sale marcado en rojo.</p></li><li><h3>Lo recoge y paga</h3><p>En el local, como siempre. Si algo se acaba, lo marcáis agotado y ya no se puede pedir.</p></li></ol>
   <p class="acciones"><a class="btn tinta" href="#/" data-ir="carta">Hacer un pedido de prueba</a><a class="btn blanco" href="#/panel">Ver el panel del local</a></p></section>
   <section class="of-ops"><h2>Dos formas de hacerlo</h2><div><article><h3>Web nueva</h3>${precio(V.precioWeb)}<ul><li>Este diseño, terminado con vuestros textos y fotos</li><li>Carta con buscador y filtros</li><li>Horario, mapa y botón de llamada</li><li>Tabla de alérgenos de cada plato</li></ul></article><article class="top"><h3>Web nueva con pedidos</h3>${precio(V.precioPedidos)}<ul><li>Todo lo de la web nueva</li><li>Pedidos para recoger desde la web</li><li>Panel para el local con aviso sonoro</li><li>Platos agotados al momento</li><li>Puesta en marcha y prueba con vosotros en el local</li></ul></article></div>
-  <p class="nota">Lo que veis aquí es una demostración que funciona en un solo dispositivo. El sistema definitivo conecta los móviles de los clientes con la pantalla del local.</p></section>
+  <p class="nota">Lo que veis aquí es una demostración que funciona en un solo dispositivo. El sistema definitivo conecta los móviles de los clientes con la pantalla del local.</p></section>` : `<section class="of-incl"><div><h2>Qué incluye</h2>${precio(V.precioWeb)}</div><ul><li><h3>Este diseño, terminado</h3><p>Con vuestros textos, vuestras fotos y un dibujo de cada plato hecho con sus ingredientes.</p></li><li><h3>La carta completa</h3><p>Con buscador, categorías y filtros. Los clientes ven también lo que cuesta cambiar el pan.</p></li><li><h3>Horario, mapa y teléfono</h3><p>La web avisa de si la cocina está abierta, y llamar o llegar es un toque.</p></li><li><h3>Tabla de alérgenos</h3><p>Con los datos que nos deis de cada plato.</p></li></ul></section>`}
   <section class="of-nec"><h2>Qué necesitaríamos de vosotros</h2><ul><li>Confirmar precios, postres y a qué hora cierra la cocina por la noche</li><li>Los alérgenos de cada plato</li><li>Fotos de los platos, si queréis combinarlas con los dibujos</li></ul>${V.telefono || V.email ? `<p class="acciones">${V.nombre ? `<span>${esc(V.nombre)}</span>` : ''}${V.telefono ? `<a class="btn amarillo" href="tel:${esc(V.telefono.replace(/\s/g, ''))}">Llamar al ${esc(V.telefono)}</a>` : ''}${V.email ? `<a class="btn blanco" href="mailto:${esc(V.email)}">${esc(V.email)}</a>` : ''}</p>` : ''}</section>`;
 }
 
 /* ---------- Navegación ---------- */
 function irA(id, modo = mover()) { const e = document.getElementById(id); if (e) scrollTo({ top: id === 'inicio' ? 0 : e.getBoundingClientRect().top + scrollY - (id === 'carta' ? 0 : 20), behavior: modo }); }
 function ruta() {
-  const v = { '#/panel': 'panel', '#/oferta': 'oferta' }[location.hash] || 'web';
+  const v = { '#/panel': PEDIDOS ? 'panel' : 'web', '#/oferta': 'oferta' }[location.hash] || 'web';
   ['web', 'panel', 'oferta'].forEach(x => $('#v-' + x).hidden = x !== v);
   $$('.demo a').forEach(a => a.getAttribute('href') === (v === 'web' ? '#/' : '#/' + v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (v === 'panel') pintarPanel(); if (v === 'oferta') pintarOferta();
