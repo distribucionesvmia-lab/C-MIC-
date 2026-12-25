@@ -114,8 +114,9 @@ function casi(texto, w) { // tolera una letra cambiada, de más o de menos
 function buscar(texto) {
   let q = llano(texto).trim(), max = Infinity; const sin = [...filtro.sin];
   q = q.replace(/(?:menos de|hasta|por)\s+(\d+(?:[.,]\d+)?)\s*(?:€|euros?)?/, (_, n) => { max = +n.replace(',', '.'); return ' '; });
+  q = q.replace(/\b(meno|menos|menos d|menos de|hasta)\s*$/, ' '); // aún está escribiendo el precio
   const gluten = /sin gluten/.test(q); q = q.replace(/sin gluten/, ' ');
-  q = q.replace(/\bsin ([a-z]+)(?: (?:ni|y) ([a-z]+))?/g, (_, a, b) => { [a, b].filter(Boolean).forEach(w => { const c = Object.keys(IMPLICA).find(k => k === w || k === raiz(w)) || raiz(w); sin.push(c); }); return ' '; });
+  q = q.replace(/\bsin ([a-z]+)(?: (?:ni|y) ([a-z]+))?/g, (_, a, b) => { [a, b].filter(Boolean).forEach(w => { if (w.length < 3) return; const c = Object.keys(IMPLICA).find(k => k === w || k === raiz(w) || k.startsWith(w)) || raiz(w); sin.push(c); }); return ' '; });
   const pal = q.split(/[^a-z0-9]+/).filter(w => w && !['con', 'de', 'y', 'o', 'la', 'el', 'una', 'un', 'los', 'las', 'sin'].includes(w)).map(raiz);
   const base = CARTA.filter(p => (!gluten || p.texto.includes('sin gluten')) && !imposible(p, sin) && (max === Infinity || (p.precio !== null && p.precio <= max)));
   sinAhora = [...new Set(sin)]; glutenAhora = gluten;

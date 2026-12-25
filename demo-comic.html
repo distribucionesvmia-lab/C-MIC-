@@ -137,6 +137,7 @@ fieldset{border:0;padding:0;min-width:0}
 table{border-collapse:collapse;width:100%}
 #horario{max-width:440px}
 caption{text-align:left;font-weight:700;padding-bottom:4px}
+#horario td{white-space:nowrap}
 #horario th{font-weight:500;text-align:left;text-transform:capitalize}#horario td{text-align:right}
 #horario :is(th,td){padding:5px 8px}#horario .hoy{background:var(--amarillo)}#horario .hoy *{font-weight:700}
 .datos li{padding-left:1.4em;position:relative;margin-top:6px}.datos li:before,.of-ops li:before,.of-nec li:before{content:"";position:absolute;left:0;top:.42em;width:.68em;height:.68em;background:var(--amarillo);border:2px solid var(--tinta)}
@@ -254,6 +255,7 @@ mark{display:block;width:fit-content;background:none;color:var(--gris);font-weig
  .of-cambios thead{display:none}.of-cambios tr,.of-cambios :is(th,td){display:block;border:0;padding:0}.of-cambios tr{padding:14px 0;border-bottom:1.5px solid #b9c3ae}.of-cambios td{margin-top:4px}.of-cambios td:before{content:attr(data-t) ": ";font-weight:400;color:var(--gris)}
 }
 @media (max-width:600px){
+ #horario{font-size:.94rem}#horario :is(th,td){padding-inline:6px}
  .of-incl ul{grid-template-columns:1fr}
  .demo span{width:100%}.demo{padding-block:6px 0}.demo div{margin-left:-10px}
  .carta{padding-top:40px}
@@ -739,8 +741,9 @@ function casi(texto, w) { // tolera una letra cambiada, de más o de menos
 function buscar(texto) {
   let q = llano(texto).trim(), max = Infinity; const sin = [...filtro.sin];
   q = q.replace(/(?:menos de|hasta|por)\s+(\d+(?:[.,]\d+)?)\s*(?:€|euros?)?/, (_, n) => { max = +n.replace(',', '.'); return ' '; });
+  q = q.replace(/\b(meno|menos|menos d|menos de|hasta)\s*$/, ' '); // aún está escribiendo el precio
   const gluten = /sin gluten/.test(q); q = q.replace(/sin gluten/, ' ');
-  q = q.replace(/\bsin ([a-z]+)(?: (?:ni|y) ([a-z]+))?/g, (_, a, b) => { [a, b].filter(Boolean).forEach(w => { const c = Object.keys(IMPLICA).find(k => k === w || k === raiz(w)) || raiz(w); sin.push(c); }); return ' '; });
+  q = q.replace(/\bsin ([a-z]+)(?: (?:ni|y) ([a-z]+))?/g, (_, a, b) => { [a, b].filter(Boolean).forEach(w => { if (w.length < 3) return; const c = Object.keys(IMPLICA).find(k => k === w || k === raiz(w) || k.startsWith(w)) || raiz(w); sin.push(c); }); return ' '; });
   const pal = q.split(/[^a-z0-9]+/).filter(w => w && !['con', 'de', 'y', 'o', 'la', 'el', 'una', 'un', 'los', 'las', 'sin'].includes(w)).map(raiz);
   const base = CARTA.filter(p => (!gluten || p.texto.includes('sin gluten')) && !imposible(p, sin) && (max === Infinity || (p.precio !== null && p.precio <= max)));
   sinAhora = [...new Set(sin)]; glutenAhora = gluten;

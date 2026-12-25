@@ -24,3 +24,7 @@ Por confirmar con el local: hora de cierre de la cocina por la noche (la web sol
 
 Las fotos del local y de los ingredientes son las de burguercomic.com, ampliadas con IA (Real-ESRGAN) y sin cambiar lo que se ve.
 Los platos son dibujos hechos por código en `js/dibujos.js`.
+
+## Vídeo
+
+`video-comic.mp4`: demostración vertical de 1 min 18 s. Los pedidos por la web salen como extra opcional.
