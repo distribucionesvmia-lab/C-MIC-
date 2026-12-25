@@ -3,7 +3,10 @@ const TINTA = '#1B2412';
 const T = `stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
 const COLOR = { mahonesa: '#FFF6CF', alioli: '#F4F0C0', rosa: '#FFA48F', barbacoa: '#8A2F17', gaucha: '#E88A2A', brava: '#E2401F', roquefort: '#DCE6DC', cesar: '#F3E7B4' };
 
-const losa = (x, w, h, c, r = h / 2) => y => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${T}/>`;
+/* Luz y sombra de tebeo: a cada forma con tinta se le pone un brillo arriba y una sombra dura abajo,
+   y el trazo se repasa encima. Los degradados están en index.html (#luz, #trama). */
+const volumen = s => s.replace(/<(rect|ellipse|circle|path)([^>]*?) fill="(#[0-9A-Fa-f]{3,6})" (stroke="#1B2412"[^>]*)\/>/g,
+  (_, t, a, c, trazo) => `<${t}${a} fill="${c}"/><${t}${a} fill="url(#luz)"/><${t}${a} fill="none" ${trazo}/>`);
 const trozos = (n, w, h, c, paso, x0) => y => Array.from({ length: n }, (_, i) => `<rect x="${x0 + i * paso}" y="${y}" width="${w}" height="${h}" rx="${h / 2.2}" fill="${c}" ${T}/>`).join('');
 const onda = (h, c, c2) => y => {
   let d = `M24 ${y + 3}`; for (let i = 0; i < 8; i++) d += ` q9.5 ${i % 2 ? -7 : 7} 19 0`;
@@ -15,11 +18,12 @@ const filete = (h, c, c2) => y => `<rect x="27" y="${y}" width="146" height="${h
 
 /* capa: [alto, dibujar(y)] */
 const CAPA = {
-  carne: [19, filete(20, '#8B4A2B', '#5E2D17')], pollo: [18, filete(19, '#EDB45A', '#B97A22')],
+  carne: [20, y => filete(21, '#94502F', '#5E2D17')(y) + `<path d="M58 ${y + 3}l-8 15M96 ${y + 3}l-8 15M134 ${y + 3}l-8 15" stroke="#4A200E" stroke-width="4" stroke-linecap="round" opacity=".55"/>`], pollo: [18, filete(19, '#EDB45A', '#B97A22')],
   lechuga: [12, y => { const d = `M18 ${y + 5} Q100 ${y - 5} 182 ${y + 5} ` + Array.from({ length: 6 }, (_, i) => `Q${180 - i * 27.3} ${y + 21} ${168 - i * 27.3} ${y + 18} T${154.7 - i * 27.3} ${y + 6}`).join(' '); return `<path d="${d}Z" fill="#6DBE3C" ${T}/>`; }],
-  tomate: [10, trozos(2, 68, 10, '#E8412F', 72, 30)], cebolla: [8, trozos(3, 42, 7, '#F4E6F4', 48, 31)],
-  pepinillo: [8, trozos(4, 26, 8, '#9BBF3B', 35, 34)],
-  queso: [7, y => `<path d="M25 ${y} H175 L160 ${y + 8} L138 ${y + 21} L114 ${y + 8} H86 L66 ${y + 19} L46 ${y + 8}Z" fill="#FFC928" ${T}/>`],
+  tomate: [11, y => trozos(2, 68, 11, '#E8412F', 72, 30)(y) + [44, 58, 72, 86, 116, 130, 144, 158].map(x => `<ellipse cx="${x}" cy="${y + 6}" rx="3.4" ry="1.7" fill="#FFD27A"/>`).join('')],
+  cebolla: [8, y => trozos(3, 42, 8, '#F7EAF7', 48, 31)(y) + [31, 79, 127].map(x => `<path d="M${x + 8} ${y + 4}h26" stroke="#B98ABF" stroke-width="2" stroke-linecap="round"/>`).join('')],
+  pepinillo: [8, y => trozos(4, 26, 8, '#9BBF3B', 35, 34)(y) + [34, 69, 104, 139].map(x => `<path d="M${x + 7} ${y + 4}h12" stroke="#DDEFA0" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="2 4"/>`).join('')],
+  queso: [7, y => `<path d="M25 ${y} H175 L160 ${y + 8} L138 ${y + 21} L114 ${y + 8} H86 L66 ${y + 19} L46 ${y + 8}Z" fill="#FFC928" ${T}/><path d="M58 ${y + 9}l8 5M130 ${y + 9}l7 6" stroke="#FFE99A" stroke-width="3" stroke-linecap="round"/>`],
   beicon: [10, onda(9, '#C9412F', '#FFD0B8')], york: [9, onda(8, '#FFA9AE')], serrano: [10, onda(9, '#B02A2A', '#F2C0B0')],
   pina: [12, y => `<rect x="32" y="${y}" width="136" height="12" rx="5" fill="#FFDB4A" ${T}/><path d="M55 ${y + 2}v8M78 ${y + 2}v8M122 ${y + 2}v8M145 ${y + 2}v8" stroke="#D79A12" stroke-width="3" stroke-linecap="round"/>`],
   huevo: [13, y => `<path d="M26 ${y + 10} q10 -8 38 -6 q34 -6 70 0 q34 -2 41 6 q-4 9 -20 5 q-10 10 -22 1 q-40 5 -62 0 q-14 8 -24 0 q-18 3 -21 -6Z" fill="#fff" ${T}/><path d="M78 ${y + 6} q22 -20 44 0Z" fill="#FFB81C" ${T}/>`],
@@ -36,10 +40,10 @@ const CAPA = {
 Object.keys(COLOR).forEach(k => CAPA[k] = [8, chorreo(COLOR[k])]);
 
 const PAN = {
-  burger: { arriba: [46, y => `<path d="M23 ${y + 46} C15 ${y + 12} 55 ${y + 2} 100 ${y + 2} S185 ${y + 12} 177 ${y + 46} Q100 ${y + 51} 23 ${y + 46}Z" fill="#F0A541" ${T}/><path d="M42 ${y + 24}q14 -13 36 -15" fill="none" stroke="#FFD592" stroke-width="5" stroke-linecap="round"/>${[[92, 14], [118, 12], [72, 25], [106, 26], [136, 22], [152, 32], [124, 36], [88, 37]].map(([a, b]) => `<ellipse cx="${a}" cy="${y + b}" rx="4" ry="2.4" fill="#FFF3D0"/>`).join('')}`], abajo: [24, y => `<path d="M25 ${y + 1}H175 q3 22 -20 23 H45 Q22 ${y + 23} 25 ${y + 1}Z" fill="#E8973A" ${T}/>`] },
+  burger: { arriba: [46, y => `<path d="M23 ${y + 46} C15 ${y + 12} 55 ${y + 2} 100 ${y + 2} S185 ${y + 12} 177 ${y + 46} Q100 ${y + 51} 23 ${y + 46}Z" fill="#F0A541" ${T}/><path d="M176 ${y + 45}C182 ${y + 20} 160 ${y + 8} 138 ${y + 5} C156 ${y + 22} 150 ${y + 38} 96 ${y + 48}Q150 ${y + 48} 176 ${y + 45}Z" fill="url(#trama)"/><path d="M42 ${y + 24}q14 -13 36 -15" fill="none" stroke="#FFD592" stroke-width="5" stroke-linecap="round"/>${[[92, 14], [118, 12], [72, 25], [106, 26], [136, 22], [152, 32], [124, 36], [88, 37]].map(([a, b]) => `<ellipse cx="${a + .8}" cy="${y + b + 1.6}" rx="4.4" ry="2.7" fill="#A8621A"/><ellipse cx="${a}" cy="${y + b}" rx="4.2" ry="2.6" fill="#FFF6DC"/>`).join('')}`], abajo: [24, y => `<path d="M25 ${y + 1}H175 q3 22 -20 23 H45 Q22 ${y + 23} 25 ${y + 1}Z" fill="#E8973A" ${T}/>`] },
   gallego: { arriba: [44, y => `<path d="M18 ${y + 44} C10 ${y + 18} 48 ${y + 8} 84 ${y + 6} Q96 ${y - 4} 112 ${y + 5} C160 ${y + 8} 190 ${y + 20} 182 ${y + 44}Z" fill="#C97F35" ${T}/><path d="M50 ${y + 26}q18 -10 34 -8M110 ${y + 18}q24 2 36 12M84 ${y + 32}q20 -5 38 1" fill="none" stroke="#FBE3BC" stroke-width="5" stroke-linecap="round"/>`], abajo: [24, y => `<path d="M19 ${y + 1}H181 q2 23 -22 23 H41 Q17 ${y + 23} 19 ${y + 1}Z" fill="#B96F2B" ${T}/>`] },
-  chapata: { arriba: [30, y => `<path d="M14 ${y + 30} Q8 ${y + 8} 32 ${y + 6} Q100 ${y - 2} 168 ${y + 6} Q192 ${y + 8} 186 ${y + 30}Z" fill="#EBC58A" ${T}/><path d="M40 ${y + 14}h30M92 ${y + 20}h34M138 ${y + 13}h22" stroke="#FFF6E2" stroke-width="5" stroke-linecap="round"/>`], abajo: [20, y => `<path d="M14 ${y + 1}H186 q4 19 -14 19 H28 Q10 ${y + 20} 14 ${y + 1}Z" fill="#DFB272" ${T}/>`] },
-  baguette: { arriba: [34, y => `<path d="M8 ${y + 34} C2 ${y + 12} 30 ${y + 4} 60 ${y + 3} H140 C172 ${y + 4} 198 ${y + 12} 192 ${y + 34}Z" fill="#E59B3C" ${T}/><path d="M44 ${y + 22}l18 -11M80 ${y + 22}l18 -11M116 ${y + 22}l18 -11M150 ${y + 23}l14 -9" stroke="#FFE1A8" stroke-width="6" stroke-linecap="round"/>`], abajo: [20, y => `<path d="M8 ${y + 1}H192 q2 19 -22 19 H30 Q6 ${y + 20} 8 ${y + 1}Z" fill="#D88A2E" ${T}/>`] },
+  chapata: { arriba: [30, y => `<path d="M14 ${y + 30} Q8 ${y + 8} 32 ${y + 6} Q100 ${y - 2} 168 ${y + 6} Q192 ${y + 8} 186 ${y + 30}Z" fill="#EBC58A" ${T}/><path d="M185 ${y + 29}Q190 ${y + 10} 160 ${y + 6}Q172 ${y + 22} 110 ${y + 29}Z" fill="url(#trama)"/><path d="M40 ${y + 14}h30M92 ${y + 20}h34M138 ${y + 13}h22" stroke="#FFF6E2" stroke-width="5" stroke-linecap="round"/>`], abajo: [20, y => `<path d="M14 ${y + 1}H186 q4 19 -14 19 H28 Q10 ${y + 20} 14 ${y + 1}Z" fill="#DFB272" ${T}/>`] },
+  baguette: { arriba: [34, y => `<path d="M8 ${y + 34} C2 ${y + 12} 30 ${y + 4} 60 ${y + 3} H140 C172 ${y + 4} 198 ${y + 12} 192 ${y + 34}Z" fill="#E59B3C" ${T}/><path d="M190 ${y + 33}C196 ${y + 14} 176 ${y + 6} 158 ${y + 4}C172 ${y + 18} 160 ${y + 28} 104 ${y + 33}Z" fill="url(#trama)"/><path d="M44 ${y + 22}l18 -11M80 ${y + 22}l18 -11M116 ${y + 22}l18 -11M150 ${y + 23}l14 -9" stroke="#FFE1A8" stroke-width="6" stroke-linecap="round"/>`], abajo: [20, y => `<path d="M8 ${y + 1}H192 q2 19 -22 19 H30 Q6 ${y + 20} 8 ${y + 1}Z" fill="#D88A2E" ${T}/>`] },
   molde: { arriba: [17, y => `<rect x="20" y="${y + 1}" width="160" height="16" rx="5" fill="#F7DDA6" ${T}/><path d="M34 ${y + 7}h26M84 ${y + 7}h40M144 ${y + 7}h18" stroke="#D08A33" stroke-width="4" stroke-linecap="round"/>`], abajo: [18, y => `<rect x="20" y="${y + 1}" width="160" height="16" rx="5" fill="#EFC981" ${T}/>`] },
   perrito: { arriba: [0, () => ''], abajo: [36, y => `<path d="M10 ${y - 4} H190 q6 40 -26 40 H36 Q4 ${y + 36} 10 ${y - 4}Z" fill="#EDA345" ${T}/><path d="M36 ${y + 22}q40 6 80 4" fill="none" stroke="#FFD592" stroke-width="5" stroke-linecap="round"/>`] },
 };
@@ -47,12 +51,12 @@ const PAN = {
 /* Bocadillo apilado. paso: separación mínima entre capas (para la vista abierta de portada) */
 function pila(ing, pan, { paso = 0, fuera = [] } = {}) {
   const { arriba, abajo } = PAN[pan], arr = [...ing].reverse().filter(k => CAPA[k]);
-  let y = 6; const pos = [], trozos = [];
-  trozos.push(['pan', arriba[1](y)]); y += arriba[0] + (paso ? 6 : 0);
-  arr.forEach((k, i) => { const [h, f] = CAPA[k]; pos.push([k, y + h / 2]); trozos.push([k, f(y), fuera.includes(k)]); y += paso ? Math.max(h, paso) : h; });
-  trozos.push(['pan', abajo[1](y)]); y += abajo[0] + 6;
+  let y = 6, yc = 6; const pos = [], trozos = []; // yc: altura que tendría la capa con el bocadillo cerrado
+  trozos.push(['pan-a', arriba[1](y), 0, 0]); y += arriba[0] + (paso ? 6 : 0); yc += arriba[0];
+  arr.forEach((k, i) => { const [h, f] = CAPA[k]; pos.push([k, y + h / 2]); trozos.push([k, f(y), fuera.includes(k), yc - y]); y += paso ? Math.max(h, paso) : h; yc += h; });
+  trozos.push(['pan-b', abajo[1](y), 0, yc - y]); const medio = (y - yc) / 2; y += abajo[0] + 6;
   // se pinta de abajo arriba para que las capas superiores tapen a las de abajo
-  const svg = trozos.reverse().map(([k, s, no], i) => `<g class="capa${no ? ' fuera' : ''}" data-k="${k}" style="--i:${i}">${s}</g>`).join('');
+  const svg = trozos.reverse().map(([k, s, no, dy], i, a) => `<g class="capa${no ? ' fuera' : ''}" data-k="${k}" style="--i:${i};--e:${((a.length - 1) / 2 - i).toFixed(1)};--dy:${(dy + medio).toFixed(1)}px">${volumen(s)}</g>`).join('');
   return { alto: y, pos, svg: `<svg viewBox="0 0 200 ${y}" aria-hidden="true">${svg}</svg>` };
 }
 
@@ -97,7 +101,7 @@ const SITIOS = { 1: [[100, 74, 1.7]], 2: [[66, 72, 1.25], [136, 76, 1.25]], 3: [
 SITIOS[5] = SITIOS[6] = SITIOS[7] = [[58, 64, .95], [100, 46, .9], [142, 62, .9], [148, 92, .85], [104, 78, .9], [62, 98, .9], [106, 108, .8]];
 function plato(ing) {
   const l = ing.filter(k => PIEZA[k]), s = SITIOS[l.length] || SITIOS[1];
-  return `<svg viewBox="0 0 200 156" aria-hidden="true"><ellipse cx="100" cy="82" rx="94" ry="68" fill="#C9D3BE" ${T}/><ellipse cx="100" cy="77" rx="94" ry="68" fill="#fff" ${T}/><ellipse cx="100" cy="77" rx="74" ry="52" fill="none" stroke="#DDE4D4" stroke-width="3"/>${l.map((k, i) => `<g class="capa" transform="translate(${s[i][0]} ${s[i][1]}) scale(${s[i][2]})">${PIEZA[k]}</g>`).join('')}</svg>`;
+  return `<svg viewBox="0 0 200 156" aria-hidden="true"><ellipse cx="100" cy="82" rx="94" ry="68" fill="#C9D3BE" ${T}/><ellipse cx="100" cy="77" rx="94" ry="68" fill="#fff" ${T}/><ellipse cx="100" cy="79" rx="74" ry="52" fill="#E4EADC"/><ellipse cx="100" cy="81" rx="72" ry="50" fill="#F8FAF4"/><path d="M18 62Q34 22 88 14" fill="none" stroke="#1B2412" stroke-opacity=".12" stroke-width="4" stroke-linecap="round"/>${l.map((k, i) => `<g class="pieza" data-k="${k}" transform="translate(${s[i][0]} ${s[i][1]}) scale(${s[i][2]})"><ellipse cx="3" cy="9" rx="32" ry="14" fill="#1B2412" opacity=".13"/>${volumen(PIEZA[k])}</g>`).join('')}</svg>`;
 }
 const cuenco = c => `<svg viewBox="0 0 200 130" aria-hidden="true"><path d="M36 48q2 66 64 68q62 -2 64 -68Z" fill="#fff" ${T}/><ellipse cx="100" cy="48" rx="66" ry="24" fill="#fff" ${T}/><ellipse cx="100" cy="50" rx="54" ry="17" fill="${c}" ${T}/><path d="M72 48q14 -8 30 -2t26 -3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/></svg>`;
 const plano = d => `<svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="112" rx="88" ry="20" fill="#fff" ${T}/>${d}</svg>`;
@@ -108,8 +112,8 @@ const SUELTO = {
   natillas: cuenco('#FFD75A').replace('</svg>', `<circle cx="100" cy="46" r="15" fill="#D9963E" ${T}/></svg>`),
 };
 function dibujo(p, ing = p.ing.map(k => k === '*' ? p.elige[1][0][1] : k), pan) {
-  if (p.dibujo) return SUELTO[p.dibujo];
-  if (p.cat === 'salsas') return cuenco(COLOR[p.ing[0]]);
+  if (p.dibujo) return volumen(SUELTO[p.dibujo]);
+  if (p.cat === 'salsas') return volumen(cuenco(COLOR[p.ing[0]]));
   if (['combinados', 'raciones', 'ensaladas'].includes(p.cat)) return plato(ing);
   const base = { hamburguesas: 'burger', baguettes: 'baguette', sandwiches: 'molde', perritos: 'perrito' }[p.cat];
   return pila(ing, pan || p.pan || base).svg;

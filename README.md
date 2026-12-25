@@ -17,3 +17,8 @@ Tres partes, en la barra de arriba: **Web** (la que ve el cliente), **Panel de p
 
 Los pedidos se guardan solo en el navegador del dispositivo. Para recibir pedidos reales hace falta un servidor.
 Por confirmar con el local: hora de cierre de la cocina por la noche (la web solo dice «a partir de las 19:00»), precios, postres y alérgenos.
+
+## Imágenes
+
+Las fotos del local y de los ingredientes son las de burguercomic.com, ampliadas con IA (Real-ESRGAN) y sin cambiar lo que se ve.
+Los platos son dibujos hechos por código en `js/dibujos.js`.
