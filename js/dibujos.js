@@ -57,7 +57,7 @@ function pila(ing, pan, { paso = 0, fuera = [] } = {}) {
   trozos.push(['pan-b', abajo[1](y), 0, yc - y]); const medio = (y - yc) / 2; y += abajo[0] + 6;
   // se pinta de abajo arriba para que las capas superiores tapen a las de abajo
   const svg = trozos.reverse().map(([k, s, no, dy], i, a) => `<g class="capa${no ? ' fuera' : ''}" data-k="${k}" style="--i:${i};--e:${((a.length - 1) / 2 - i).toFixed(1)};--dy:${(dy + medio).toFixed(1)}px">${volumen(s)}</g>`).join('');
-  return { alto: y, pos, svg: `<svg viewBox="0 0 200 ${y}" aria-hidden="true">${svg}</svg>` };
+  return { alto: y, pos, svg: `<svg viewBox="0 0 200 ${y}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${svg}</svg>` };
 }
 
 /* Piezas vistas desde arriba, centradas en 0,0 y de unos 60 de ancho */

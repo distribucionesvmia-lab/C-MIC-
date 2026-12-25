@@ -87,6 +87,15 @@ $('#abierta').addEventListener('click', e => {
 });
 if (PEDIDOS) $('#anadir-especial').onclick = () => { if (agotados.includes(especial.id)) return toast('El especial COMIC está agotado hoy'); anadir({ id: especial.id, n: 1, sin: [...fueraEsp], pan: 0, op: 0 }, $('#abierta svg')); };
 
+/* ---------- Viñetas de la cocina ---------- */
+function vinetas() {
+  const carne = (x, y) => `<g transform="translate(${x} ${y}) scale(.9 1.75)">${volumen(CAPA.carne[1](0))}</g>`;
+  const humo = [96, 190, 284].map((x, i) => `<path class="humo" style="--i:${i}" d="M${x} 118q-16 -18 0 -36t0 -36" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`).join('');
+  $('#v-plancha').innerHTML = `<svg viewBox="0 0 380 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${humo}${carne(2, 130)}${carne(186, 130)}<rect x="-30" y="164" width="440" height="24" rx="4" fill="#8C988A" ${T}/><rect x="-30" y="188" width="440" height="90" fill="#3A4437" ${T}/>${[70, 190, 310].map(x => `<circle cx="${x}" cy="219" r="14" fill="#C92C1B" ${T}/><path d="M${x} 219v-9" ${T}/>`).join('')}</svg>`;
+  const h = (id, x, y, e, g) => `<svg x="${x}" y="${y}" width="${e}" height="${e}" overflow="visible"><g transform="rotate(${g} ${e / 2} ${e / 2})">${dibujo(porId[id]).replace('<svg', `<svg width="${e}" height="${e}" overflow="visible"`)}</g></svg>`;
+  $('#v-caseras').innerHTML = `<svg viewBox="0 0 380 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${h('hamburguesas4', 28, 40, 170, -7)}${h('hamburguesas8', 184, 32, 178, 6)}</svg>`;
+}
+
 /* ---------- Carta ---------- */
 const NOQUIERO = [['cebolla', 'cebolla'], ['tomate', 'tomate'], ['pepinillo', 'pepinillo'], ['beicon', 'beicon'], ['queso', 'queso'], ['mahonesa', 'mahonesa']];
 CARTA.forEach(p => {
@@ -134,7 +143,7 @@ const vineta = (p, pagina) => {
 const pintarCarta = () => recolocar('#lista .vineta', repintarCarta);
 function repintarCarta() {
   const q = $('#q').value, res = buscar(q), activo = q.trim() || filtro.sin.length;
-  $$('#cats button').forEach(b => { const id = b.dataset.cat, c = id ? res.filter(p => p.cat === id).length : res.length; b.setAttribute('aria-pressed', filtro.cat === id); b.classList.toggle('cero', !c); b.lastChild.textContent = activo ? ' ' + c : ''; });
+  $$('#cats button').forEach(b => { const id = b.dataset.cat, c = id ? res.filter(p => p.cat === id).length : res.length; b.setAttribute('aria-pressed', filtro.cat === id); b.classList.toggle('cero', !c); $('i', b).textContent = activo ? ' ' + c : ''; });
   let l = filtro.cat ? res.filter(p => p.cat === filtro.cat) : res;
   $('#resumen').textContent = activo && l.length ? `${l.length} ${l.length === 1 ? 'plato' : 'platos'}` : '';
   if (!l.length) {
@@ -144,10 +153,10 @@ function repintarCarta() {
     l = l.filter(p => p.precio !== null).sort((a, b) => (a.precio - b.precio) * (filtro.orden === 'sube' ? 1 : -1));
     $('#lista').innerHTML = `<div class="pagina">${l.map(p => vineta(p)).join('')}</div>`; return;
   }
-  $('#lista').innerHTML = CATS.map(([id, n, , nota]) => { const x = l.filter(p => p.cat === id); return x.length ? `<section class="grupo" id="c-${id}"><h3>${n}</h3>${nota ? `<p class="nota">${nota}</p>` : ''}<div class="pagina">${x.map(p => vineta(p, !activo)).join('')}</div></section>` : ''; }).join('');
+  $('#lista').innerHTML = CATS.map(([id, n, color, nota]) => { const x = l.filter(p => p.cat === id); return x.length ? `<section class="grupo" id="c-${id}" style="--c:${color}"><h3>${n}</h3>${nota ? `<p class="nota">${nota}</p>` : ''}<div class="pagina">${x.map(p => vineta(p, !activo)).join('')}</div></section>` : ''; }).join('');
 }
 $('#sin').innerHTML = NOQUIERO.map(([k, n]) => `<button data-sin="${k}" aria-pressed="false">${n}</button>`).join('');
-$('#cats').innerHTML = [['', 'Todo'], ...CATS].map(([id, n]) => `<button data-cat="${id}">${n}<i></i></button>`).join('');
+$('#cats').innerHTML = [['', 'Todo'], ...CATS].map(([id, n, c]) => `<button data-cat="${id}"${id ? ` style="--c:${c}"` : ''}>${id ? dibujo(CARTA.find(p => p.cat === id)) : ''}<span>${n}<i></i></span></button>`).join('');
 $('#q').oninput = pintarCarta;
 $('#orden').onchange = e => { filtro.orden = e.target.value; pintarCarta(); };
 $('#carta').addEventListener('click', e => {
@@ -324,4 +333,4 @@ document.addEventListener('click', e => {
 });
 $('#mapa').href = LOCAL.mapa;
 $('#horario tbody').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => `<tr${ahora().getDay() === d ? ' class="hoy"' : ''}><th scope="row">${DIAS[d]}</th><td>${d === LOCAL.cerrado ? 'Cerrado' : '13:00 a 16:00 y desde las 19:00'}</td></tr>`).join('');
-portada(); pintarCarta(); cesta(); ruta();
+portada(); vinetas(); pintarCarta(); cesta(); ruta();
